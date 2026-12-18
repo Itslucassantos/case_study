@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+/* Design tokens (light and dark) are added in the "Design system and motion" phase. */
+:root {
+  --bg: #eaeae5;
+  --fg: #1c1c1c;
+}
+
+.dark {
+  --bg: #050505;
+  --fg: #e5e5e5;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
