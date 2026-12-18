@@ -1,0 +1,34 @@
+# Planning and brief (local only, not versioned)
+plan.md
+PSP-2025-PBP-11-PROJETO 9.pdf
+
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Build and test output
+dist/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Prisma generated client
+src/generated/
+
+# Environment files (keep the examples)
+.env
+.env.*
+!.env.example
+
+# Logs and OS/editor files
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
