@@ -7,11 +7,148 @@ datasource db {
   provider = "postgresql"
 }
 
-// Single owner account. The full portfolio schema (projects, translations, case studies)
-// is added in the "Database" phase of the plan.
+enum Locale {
+  pt
+  en
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
   passwordHash String
   createdAt    DateTime @default(now())
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  thumbUrl  String? // optional: photos are added later, a placeholder tile is shown until then
+  coverUrl  String?
+  videoUrl  String?
+  featured  Boolean  @default(false)
+  published Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  translations ProjectTranslation[]
+  links        ProjectLink[]
+  features     Feature[]
+  techStack    TechStackItem[]
+  images       ProjectImage[]
+  caseStudy    CaseStudy?
+}
+
+enum LinkKind {
+  REPO_FRONTEND
+  REPO_BACKEND
+  REPO_SHARED
+  REPO
+  LIVE
+  DOCS
+}
+
+model ProjectLink {
+  id        String   @id @default(cuid())
+  kind      LinkKind
+  url       String
+  order     Int      @default(0)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+
+  @@index([projectId])
+}
+
+model ProjectTranslation {
+  id          String  @id @default(cuid())
+  locale      Locale
+  title       String
+  description String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   String
+
+  @@unique([projectId, locale])
+}
+
+model Feature {
+  id           String               @id @default(cuid())
+  order        Int                  @default(0)
+  project      Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId    String
+  translations FeatureTranslation[]
+
+  @@index([projectId])
+}
+
+model FeatureTranslation {
+  id        String  @id @default(cuid())
+  locale    Locale
+  text      String
+  feature   Feature @relation(fields: [featureId], references: [id], onDelete: Cascade)
+  featureId String
+
+  @@unique([featureId, locale])
+}
+
+model TechStackItem {
+  id           String                     @id @default(cuid())
+  name         String // not translated
+  order        Int                        @default(0)
+  project      Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId    String
+  translations TechStackItemTranslation[]
+
+  @@index([projectId])
+}
+
+model TechStackItemTranslation {
+  id           String        @id @default(cuid())
+  locale       Locale
+  howItWasUsed String
+  item         TechStackItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId       String
+
+  @@unique([itemId, locale])
+}
+
+model ProjectImage {
+  id           String                    @id @default(cuid())
+  url          String
+  publicId     String? // Cloudinary id
+  order        Int                       @default(0)
+  project      Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId    String
+  translations ProjectImageTranslation[]
+
+  @@index([projectId])
+}
+
+model ProjectImageTranslation {
+  id      String       @id @default(cuid())
+  locale  Locale
+  alt     String
+  image   ProjectImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  imageId String
+
+  @@unique([imageId, locale])
+}
+
+model CaseStudy {
+  id           String                 @id @default(cuid())
+  project      Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId    String                 @unique
+  translations CaseStudyTranslation[]
+}
+
+model CaseStudyTranslation {
+  id          String    @id @default(cuid())
+  locale      Locale
+  context     String // markdown
+  process     String
+  challenges  String
+  outcome     String?
+  caseStudy   CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
+  caseStudyId String
+
+  @@unique([caseStudyId, locale])
 }
