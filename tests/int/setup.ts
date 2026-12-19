@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { beforeAll } from "vitest";
 
 // Safety guard: integration tests only ever run against a database whose name ends in "_test".
