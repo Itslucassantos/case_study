@@ -1,4 +1,5 @@
-export type DomainErrorCode = "VALIDATION" | "NOT_FOUND" | "UNAUTHORIZED" | "CONFLICT";
+export type DomainErrorCode =
+  "VALIDATION" | "NOT_FOUND" | "UNAUTHORIZED" | "CONFLICT" | "RATE_LIMITED";
 
 export class DomainError extends Error {
   constructor(
@@ -15,4 +16,5 @@ export const HTTP_STATUS: Record<DomainErrorCode, number> = {
   UNAUTHORIZED: 401,
   NOT_FOUND: 404,
   CONFLICT: 409,
+  RATE_LIMITED: 429,
 };

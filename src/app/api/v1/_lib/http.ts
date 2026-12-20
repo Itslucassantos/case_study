@@ -14,8 +14,31 @@ export function parseLocaleQuery(request: Request) {
   return parsed.data.locale;
 }
 
-/** The one place where errors become HTTP responses: `{ error: { code, message } }`. */
+/** Validates a request body. Failures answer 400 with the list of problems in `details`. */
+export class BodyError extends Error {
+  constructor(public readonly issues: { path: string; message: string }[]) {
+    super("Invalid request body");
+  }
+}
+
+export function parseBody<S extends z.ZodType>(schema: S, body: unknown): z.output<S> {
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    throw new BodyError(
+      parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+    );
+  }
+  return parsed.data;
+}
+
+/** The one place where errors become HTTP responses: `{ error: { code, message, details? } }`. */
 export function errorResponse(error: unknown): Response {
+  if (error instanceof BodyError) {
+    return Response.json(
+      { error: { code: "VALIDATION", message: error.message, details: error.issues } },
+      { status: HTTP_STATUS.VALIDATION },
+    );
+  }
   if (error instanceof DomainError) {
     const { code, message } = error;
     return Response.json({ error: { code, message } }, { status: HTTP_STATUS[code] });
