@@ -31,6 +31,17 @@ npm run dev          # http://localhost:3000
 Integration tests need the test database running (`npm run db:test:up`, stop it with `npm run db:test:down`). Migrations are applied
 automatically before the tests.
 
+## API
+
+| Method | Route                    | Returns                       |
+| ------ | ------------------------ | ----------------------------- |
+| GET    | `/api/v1/projects`       | Published projects            |
+| GET    | `/api/v1/projects/:slug` | One published project in full |
+| GET    | `/api/v1/health`         | `{ "status": "ok" }`          |
+
+The project routes accept `?locale=en|pt` (default `en`) and answer `{ "data": ... }`.
+Errors are `{ "error": { "code", "message" } }`.
+
 ## Architecture
 
 Clean Architecture with light DDD. Dependencies point inward:

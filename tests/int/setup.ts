@@ -8,4 +8,7 @@ beforeAll(() => {
   if (!/_test(\?|$)/.test(url)) {
     throw new Error("Refusing to run: TEST_DATABASE_URL must point to a database ending in _test");
   }
+  // Route handlers connect through the container, which reads DATABASE_URL.
+  process.env.DATABASE_URL = url;
+  process.env.SESSION_SECRET ||= "test-only-secret-test-only-secret";
 });
