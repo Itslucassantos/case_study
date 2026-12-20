@@ -28,8 +28,8 @@ npm run dev          # http://localhost:3000
 | `npm run db:test:up` then `npm run test:int` | Integration tests against the in-memory test database      |
 | `npm run check`                              | lint, typecheck, unit and integration tests (same as CI)   |
 
-Integration tests need the test database: `npm run db:test:up`, then
-`DATABASE_URL=$TEST_DATABASE_URL DIRECT_URL=$TEST_DATABASE_URL npx prisma migrate deploy`.
+Integration tests need the test database running (`npm run db:test:up`, stop it with `npm run db:test:down`). Migrations are applied
+automatically before the tests.
 
 ## Architecture
 
