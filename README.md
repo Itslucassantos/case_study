@@ -33,14 +33,22 @@ automatically before the tests.
 
 ## API
 
-| Method | Route                    | Returns                       |
-| ------ | ------------------------ | ----------------------------- |
-| GET    | `/api/v1/projects`       | Published projects            |
-| GET    | `/api/v1/projects/:slug` | One published project in full |
-| GET    | `/api/v1/health`         | `{ "status": "ok" }`          |
+| Method | Route                    | Access | Returns                             |
+| ------ | ------------------------ | ------ | ----------------------------------- |
+| GET    | `/api/v1/projects`       | public | Published projects                  |
+| GET    | `/api/v1/projects/:slug` | public | One published project in full       |
+| POST   | `/api/v1/projects`       | owner  | Creates a project (201, as a draft) |
+| POST   | `/api/v1/auth/login`     | public | Sets the session cookie             |
+| POST   | `/api/v1/auth/logout`    | public | Clears the session cookie (204)     |
+| GET    | `/api/v1/health`         | public | `{ "status": "ok" }`                |
 
 The project routes accept `?locale=en|pt` (default `en`) and answer `{ "data": ... }`.
-Errors are `{ "error": { "code", "message" } }`.
+Errors are `{ "error": { "code", "message", "details?" } }`.
+
+There is no sign-up: `npm run db:seed` creates the owner from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+Login sets a signed, `HttpOnly` session cookie (7 days) and allows 5 failed attempts per IP and per
+email every 15 minutes. `src/proxy.ts` redirects `/admin/*` to the login page without a session, and
+every write endpoint checks the session itself.
 
 ## Architecture
 
