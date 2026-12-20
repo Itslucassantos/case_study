@@ -1,13 +1,27 @@
-import { createPrismaClient } from "@/shared/db/prisma";
+import { CreateProject } from "@/modules/portfolio/application/use-cases/create-project";
+import { GetProjectBySlug } from "@/modules/portfolio/application/use-cases/get-project-by-slug";
+import { ListProjects } from "@/modules/portfolio/application/use-cases/list-projects";
+import { PrismaProjectRepository } from "@/modules/portfolio/infrastructure/prisma-project.repository";
 import { getEnv } from "@/shared/config/env";
+import { createPrismaClient } from "@/shared/db/prisma";
 
 /**
  * Composition root: the only place that builds infrastructure and wires it to the ports.
  * Use cases are added here as they are created (see plan, phases 2-4).
  */
-let prisma: ReturnType<typeof createPrismaClient> | undefined;
+// Kept on globalThis so that hot reloads in development don't open a new connection pool each time.
+const cache = globalThis as { prisma?: ReturnType<typeof createPrismaClient> };
 
 export function getPrisma() {
-  prisma ??= createPrismaClient(getEnv().DATABASE_URL);
-  return prisma;
+  cache.prisma ??= createPrismaClient(getEnv().DATABASE_URL);
+  return cache.prisma;
+}
+
+export function getPortfolio() {
+  const projects = new PrismaProjectRepository(getPrisma());
+  return {
+    listProjects: new ListProjects(projects),
+    getProjectBySlug: new GetProjectBySlug(projects),
+    createProject: new CreateProject(projects, () => crypto.randomUUID()),
+  };
 }
