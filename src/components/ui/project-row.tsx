@@ -1,6 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { GitHubButton } from "./github-button";
+import { PlaceholderTile } from "./placeholder-tile";
 
 export type ProjectRowRepository = {
   url: string;
@@ -64,17 +65,15 @@ export function ProjectRow({
               src={imageUrl}
               alt=""
               fill
-              sizes="(min-width: 1400px) 800px, 58vw"
+              sizes="58vw"
               className="object-cover opacity-80 grayscale transition-all duration-700 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
             />
           ) : (
-            <div
-              aria-hidden="true"
-              className="bg-grid flex size-full flex-col justify-between bg-stone-200 p-6 transition-transform duration-700 group-hover:scale-105 dark:bg-neutral-900"
-            >
-              <span className="text-muted font-mono text-xs">{number}</span>
-              <span className="text-muted text-2xl font-medium tracking-tight">{title}</span>
-            </div>
+            <PlaceholderTile
+              number={number}
+              title={title}
+              className="transition-transform duration-700 group-hover:scale-105"
+            />
           )}
         </div>
       </div>

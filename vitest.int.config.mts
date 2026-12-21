@@ -9,5 +9,7 @@ export default defineConfig({
     setupFiles: ["tests/int/setup.ts"],
     fileParallelism: false, // tests share one database
     testTimeout: 20_000,
+    // next-intl imports "next/server" without an extension, which only a bundler resolves.
+    server: { deps: { inline: ["next-intl"] } },
   },
 });
