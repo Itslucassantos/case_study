@@ -1,0 +1,41 @@
+{
+  "Metadata": {
+    "title": "Lucas Santos | Desenvolvedor Full-Stack",
+    "description": "Portfólio e estudos de caso de Lucas Santos, desenvolvedor full-stack."
+  },
+  "Header": {
+    "work": "Projetos",
+    "github": "GitHub",
+    "githubProfile": "Perfil de {name} no GitHub",
+    "toggleTheme": "Alternar tema",
+    "language": "Idioma"
+  },
+  "Home": {
+    "heading": "Projetos de {name}",
+    "selectProject": "Selecione um projeto",
+    "features": "Funcionalidades",
+    "techStack": "Tecnologias e como foi construído",
+    "viewCaseStudy": "Ler o estudo de caso",
+    "listEyebrow": "01 / Trabalhos selecionados",
+    "listTitle": "Estudos de caso",
+    "moreOnGitHub": "Mais no GitHub",
+    "emptyTitle": "Nenhum projeto ainda",
+    "emptyText": "Os projetos publicados aparecerão aqui."
+  },
+  "Repository": {
+    "REPO": "Ver no GitHub",
+    "REPO_FRONTEND": "Front-end",
+    "REPO_BACKEND": "Back-end",
+    "REPO_SHARED": "Compartilhado",
+    "accessibleLabel": "{label}: {project} no GitHub"
+  },
+  "States": {
+    "loading": "Carregando projetos",
+    "errorTitle": "Algo deu errado",
+    "errorText": "Não foi possível carregar a página.",
+    "retry": "Tentar novamente",
+    "notFoundTitle": "Página não encontrada",
+    "notFoundText": "Esta página não existe.",
+    "backHome": "Voltar para a página inicial"
+  }
+}

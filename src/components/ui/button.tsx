@@ -1,6 +1,6 @@
 import type { IconProps } from "@iconify/react/offline";
-import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { Link } from "@/i18n/navigation";
 import { cn } from "./cn";
 import { Icon } from "./icon";
 

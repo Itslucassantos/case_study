@@ -15,8 +15,11 @@ npm ci
 npm run db:up        # PostgreSQL in Docker
 npm run db:migrate   # apply migrations
 npm run db:seed
-npm run dev          # http://localhost:3000
+npm run dev          # http://localhost:3000 (English), http://localhost:3000/pt (Portuguese)
 ```
+
+The seed creates every project as a draft, so the home page is empty until a project is published
+(`npx prisma studio`, then set `published` on the project).
 
 ## Scripts
 
@@ -68,7 +71,8 @@ src/
 
 ESLint enforces the layer rules.
 
-The design tokens live in `src/app/globals.css`. In development, `/design-system` shows the UI
+The design tokens live in `src/app/globals.css`. UI texts live in `messages/en.json` and
+`messages/pt.json`. In development, `/design-system` shows the UI
 components in both themes.
 
 ## CI

@@ -29,7 +29,7 @@ export default function DesignSystemPage() {
   if (process.env.NODE_ENV === "production") notFound();
 
   return (
-    <main className="border-line mx-auto max-w-[1400px] border-x">
+    <main>
       <header className="border-line bg-bg sticky top-0 z-50 flex items-center justify-between border-b px-6 py-4">
         <span className="text-lg font-bold tracking-tighter">DESIGN SYSTEM</span>
         <ThemeToggle />

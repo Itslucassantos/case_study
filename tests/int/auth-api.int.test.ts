@@ -174,6 +174,7 @@ describe("auth and protected writes (integration)", () => {
 
     const allowed = await visit("/admin/projects", await loggedInCookie());
     expect(allowed.headers.get("location")).toBeNull();
-    expect(allowed.headers.get("x-middleware-next")).toBe("1");
+    // English has no URL prefix, so the page is served through an internal rewrite.
+    expect(allowed.headers.get("x-middleware-rewrite")).toBe("http://localhost/en/admin/projects");
   });
 });
