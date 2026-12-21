@@ -32,3 +32,7 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Third-party design templates (local reference only)
+docs/design-reference/*
+!docs/design-reference/.gitkeep

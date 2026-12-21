@@ -1,17 +1,80 @@
 @import "tailwindcss";
 
-/* Design tokens (light and dark) are added in the "Design system and motion" phase. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
   --bg: #eaeae5;
+  --raised: #ffffff;
+  --band: rgb(245 245 244 / 0.5);
   --fg: #1c1c1c;
+  --muted: #68625e;
+  --subtle: #868079;
+  --line: #d6d3d1;
+  --invert: #1c1917;
+  --invert-fg: #ffffff;
 }
 
 .dark {
+  color-scheme: dark;
   --bg: #050505;
+  --raised: rgb(23 23 23 / 0.6);
+  --band: rgb(255 255 255 / 0.03);
   --fg: #e5e5e5;
+  --muted: #a3a3a3;
+  --subtle: #666666;
+  --line: rgb(255 255 255 / 0.1);
+  --invert: #ffffff;
+  --invert-fg: #000000;
 }
 
-body {
-  background: var(--bg);
-  color: var(--fg);
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--raised);
+  --color-band: var(--band);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-invert: var(--invert);
+  --color-invert-fg: var(--invert-fg);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--invert);
+    color: var(--invert-fg);
+  }
+}
+
+/* Faint grid used by the placeholder tile of a project without images. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

@@ -16,6 +16,7 @@ export default defineConfig([
     "next-env.d.ts",
     "coverage/**",
     "src/generated/**",
+    "docs/design-reference/**",
   ]),
   {
     // domain: pure business code, no frameworks and no outer layers

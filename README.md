@@ -68,6 +68,9 @@ src/
 
 ESLint enforces the layer rules.
 
+The design tokens live in `src/app/globals.css`. In development, `/design-system` shows the UI
+components in both themes.
+
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`): lint and typecheck, unit tests, integration tests
