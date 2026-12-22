@@ -23,7 +23,8 @@ function contrast(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-describe.each([":root", ".dark"])("design tokens in %s", (theme) => {
+describe("design tokens", () => {
+  const theme = ":root";
   it.each([
     ["fg", 4.5],
     ["muted", 4.5],

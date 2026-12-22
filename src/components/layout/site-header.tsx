@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Icon } from "@/components/ui/icon";
 import { atomIcon, githubIcon } from "@/components/ui/icons";
 import { profile } from "@/content/profile";
@@ -12,7 +11,7 @@ export function SiteHeader() {
   const t = useTranslations("Header");
 
   return (
-    <header className="border-line bg-bg sticky top-0 z-50 flex flex-wrap items-center justify-between gap-4 border-b px-4 py-4 md:grid md:grid-cols-3 md:px-6">
+    <header className="header-in border-line bg-bg sticky top-0 z-50 flex flex-wrap items-center justify-between gap-4 border-b px-4 py-4 md:grid md:grid-cols-3 md:px-6">
       <nav className="order-2 flex items-center gap-6 md:order-none">
         <Link href="/#work" className={navLink}>
           {t("work")}
@@ -37,7 +36,6 @@ export function SiteHeader() {
       </Link>
       <div className="flex items-center gap-3 md:justify-self-end">
         <LanguageSwitcher />
-        <ThemeToggle label={t("toggleTheme")} />
       </div>
     </header>
   );

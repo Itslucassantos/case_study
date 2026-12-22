@@ -9,6 +9,10 @@ export type ProjectThumb = {
   slug: string;
   title: string;
   imageUrl: string | null;
+  /** Main technologies, shown on the tile while the project has no image. */
+  tags: string[];
+  /** One line under the title, for example "2 repositories · Case study". */
+  meta: string;
   panel: ReactNode;
 };
 
@@ -40,11 +44,16 @@ export function ProjectThumbList({ label, items }: { label: string; items: Proje
                   {item.imageUrl ? (
                     <Image src={item.imageUrl} alt="" fill sizes="240px" className="object-cover" />
                   ) : (
-                    <PlaceholderTile number={String(index + 1).padStart(2, "0")} />
+                    <PlaceholderTile number={String(index + 1).padStart(2, "0")} tags={item.tags} />
                   )}
                 </span>
-                <span className={cn("text-xs font-medium", !active && "text-muted")}>
-                  {item.title}
+                <span className="flex flex-col gap-0.5">
+                  <span className={cn("text-sm font-medium", !active && "text-muted")}>
+                    {item.title}
+                  </span>
+                  <span className="text-muted font-mono text-[11px] tracking-wide uppercase">
+                    {item.meta}
+                  </span>
                 </span>
               </button>
             </li>

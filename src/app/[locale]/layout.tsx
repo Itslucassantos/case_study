@@ -3,8 +3,8 @@ import { Geist_Mono, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { ThemeProvider } from "@/components/theme/theme-provider";
 import { routing } from "@/i18n/routing";
+import { getSiteUrl } from "@/shared/config/site-url";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -17,7 +17,18 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Metadata" });
-  return { title: t("title"), description: t("description") };
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: { default: t("title"), template: `%s | Lucas Santos` },
+    description: t("description"),
+    openGraph: {
+      type: "website",
+      title: t("title"),
+      description: t("description"),
+      locale: locale === "pt" ? "pt_BR" : "en_US",
+    },
+    twitter: { card: "summary" },
+  };
 }
 
 export default async function LocaleLayout({
@@ -28,15 +39,9 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
 
   return (
-    <html
-      lang={locale}
-      className={`${inter.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} className={`${inter.variable} ${geistMono.variable}`}>
       <body className="min-h-screen font-sans antialiased">
-        <NextIntlClientProvider>
-          <ThemeProvider>{children}</ThemeProvider>
-        </NextIntlClientProvider>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

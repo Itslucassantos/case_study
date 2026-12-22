@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { GitHubButton } from "./github-button";
-import { PlaceholderTile } from "./placeholder-tile";
+import { Icon } from "./icon";
+import { arrowRightUpIcon } from "./icons";
 
 export type ProjectRowRepository = {
   url: string;
@@ -16,6 +17,10 @@ type ProjectRowProps = {
   href: string;
   category?: string;
   imageUrl?: string | null;
+  /** Shown on the right while the project has no image. */
+  features?: string[];
+  tags?: string[];
+  ctaLabel?: string;
   repositories: ProjectRowRepository[];
 };
 
@@ -26,6 +31,9 @@ export function ProjectRow({
   href,
   category,
   imageUrl,
+  features = [],
+  tags = [],
+  ctaLabel,
   repositories,
 }: ProjectRowProps) {
   const number = String(index).padStart(2, "0");
@@ -58,9 +66,9 @@ export function ProjectRow({
         </div>
       </div>
 
-      <div className="bg-band relative hidden md:col-span-7 md:block">
-        <div className="absolute inset-8 overflow-hidden">
-          {imageUrl ? (
+      {imageUrl ? (
+        <div className="bg-band relative hidden md:col-span-7 md:block">
+          <div className="absolute inset-8 overflow-hidden">
             <Image
               src={imageUrl}
               alt=""
@@ -68,15 +76,44 @@ export function ProjectRow({
               sizes="58vw"
               className="object-cover opacity-80 grayscale transition-all duration-700 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
             />
-          ) : (
-            <PlaceholderTile
-              number={number}
-              title={title}
-              className="transition-transform duration-700 group-hover:scale-105"
-            />
-          )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="relative flex flex-col justify-between gap-8 p-8 md:col-span-7 md:p-12">
+          <ol className="border-line border-t">
+            {features.map((feature, i) => (
+              <li
+                key={feature}
+                className="border-line flex items-baseline gap-4 border-b py-3 text-sm leading-relaxed"
+              >
+                <span className="text-muted font-mono text-xs">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {feature}
+              </li>
+            ))}
+          </ol>
+          <div className="flex items-end justify-between gap-6">
+            <ul className="flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="border-line rounded-full border px-3 py-1 font-mono text-xs uppercase"
+                >
+                  {tag}
+                </li>
+              ))}
+            </ul>
+            <span
+              aria-hidden="true"
+              title={ctaLabel}
+              className="border-fg group-hover:bg-invert group-hover:text-invert-fg ease-out-expo flex size-12 shrink-0 items-center justify-center rounded-full border transition-all duration-500 group-hover:rotate-45"
+            >
+              <Icon icon={arrowRightUpIcon} className="text-xl" />
+            </span>
+          </div>
+        </div>
+      )}
     </article>
   );
 }
