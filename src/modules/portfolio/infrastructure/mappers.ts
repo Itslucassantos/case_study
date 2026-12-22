@@ -107,3 +107,11 @@ export function toCreateInput(project: Project): Prisma.ProjectCreateInput {
       : undefined,
   };
 }
+
+/** Scalar fields and nested rows to write when replacing a stored project's content. */
+export function toUpdateInput(project: Project): Prisma.ProjectUpdateInput {
+  const data: Prisma.ProjectCreateInput = toCreateInput(project);
+  delete (data as Partial<Prisma.ProjectCreateInput>).id;
+  delete (data as Partial<Prisma.ProjectCreateInput>).slug;
+  return data;
+}

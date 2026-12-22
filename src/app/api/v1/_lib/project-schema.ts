@@ -44,6 +44,9 @@ export const createProjectBody = z.strictObject({
   order: z.number().int().optional(),
 });
 
+/** The slug is part of the URL and cannot be changed. */
+export const updateProjectBody = createProjectBody.omit({ slug: true });
+
 export const loginBody = z.strictObject({
   email: z.string().max(254),
   // Bounded so that a huge body cannot make bcrypt do needless work.

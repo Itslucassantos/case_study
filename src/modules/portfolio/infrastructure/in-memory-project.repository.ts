@@ -22,4 +22,17 @@ export class InMemoryProjectRepository implements ProjectRepository {
     }
     this.bySlug.set(project.slug.value, project);
   }
+
+  async save(project: Project) {
+    if (!this.bySlug.has(project.slug.value)) {
+      throw new DomainError("NOT_FOUND", `Project not found: "${project.slug.value}"`);
+    }
+    this.bySlug.set(project.slug.value, project);
+  }
+
+  async remove(slug: Slug) {
+    if (!this.bySlug.delete(slug.value)) {
+      throw new DomainError("NOT_FOUND", `Project not found: "${slug.value}"`);
+    }
+  }
 }
