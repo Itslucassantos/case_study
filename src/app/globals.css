@@ -326,3 +326,52 @@
     transform 1s var(--ease-out-expo),
     opacity 0.2s;
 }
+
+/* Layers that shift with the pointer (--px, --py) and the scroll (--sy). Set by PlaceholderTile. */
+.depth {
+  transform: translate3d(
+    calc(var(--px, 0) * var(--dx, 0px)),
+    calc(var(--py, 0) * var(--dy, 0px) + var(--sy, 0) * var(--ds, 0px)),
+    0
+  );
+  transition:
+    transform 0.6s var(--ease-out-expo),
+    scale 0.7s var(--ease-out-expo),
+    color 0.7s var(--ease-out-expo);
+}
+
+/*
+ * Scroll mask: --mask-progress (0 to 1) is set from the scroll position. The visible part of the
+ * element shrinks upward behind a soft edge, and the content lifts a little.
+ */
+.scroll-mask {
+  --mask-progress: 0;
+  --mask-edge: 35%;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc((1 - var(--mask-progress)) * (100% + var(--mask-edge)) - var(--mask-edge)),
+    transparent calc((1 - var(--mask-progress)) * (100% + var(--mask-edge)))
+  );
+  transform: translate3d(0, calc(var(--mask-progress) * -40px), 0);
+  will-change: transform;
+}
+
+/* Band of light that crosses a link while its page is loading (see PendingSweep). */
+@keyframes link-sweep {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(420%) skewX(-20deg);
+  }
+}
+.link-sweep {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 30%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  opacity: 0.35;
+  animation: link-sweep 0.9s ease-in-out infinite;
+}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/cn";
+import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { CheckListItem } from "@/components/ui/check-list-item";
 import { GitHubButton } from "@/components/ui/github-button";
@@ -35,31 +36,35 @@ export function ProjectCard({ project, repositories }: ProjectCardProps) {
           <p className="max-w-2xl text-lg leading-relaxed">{project.description}</p>
         </div>
 
-        <div>
-          <h3 className={sectionTitle}>{t("features")}</h3>
-          <ul className="space-y-4">
-            {project.features.map((feature) => (
-              <CheckListItem key={feature}>{feature}</CheckListItem>
-            ))}
-          </ul>
-        </div>
+        <Reveal>
+          <div>
+            <h3 className={sectionTitle}>{t("features")}</h3>
+            <ul className="space-y-4">
+              {project.features.map((feature) => (
+                <CheckListItem key={feature}>{feature}</CheckListItem>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
 
-        <div>
-          <h3 className={sectionTitle}>{t("techStack")}</h3>
-          <dl className="border-line grid border-t border-l sm:grid-cols-2">
-            {project.techStack.map((item) => (
-              <div
-                key={item.name}
-                className="border-line hover:bg-raised border-r border-b p-4 transition-colors"
-              >
-                <dt className="mb-2 font-mono text-xs tracking-widest uppercase">{item.name}</dt>
-                <dd className="text-muted text-sm leading-relaxed">{item.howItWasUsed}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <Reveal delay={150}>
+          <div>
+            <h3 className={sectionTitle}>{t("techStack")}</h3>
+            <dl className="border-line grid border-t border-l sm:grid-cols-2">
+              {project.techStack.map((item) => (
+                <div
+                  key={item.name}
+                  className="border-line hover:bg-raised border-r border-b p-4 transition-colors"
+                >
+                  <dt className="mb-2 font-mono text-xs tracking-widest uppercase">{item.name}</dt>
+                  <dd className="text-muted text-sm leading-relaxed">{item.howItWasUsed}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Reveal>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <Reveal delay={300} className="flex flex-wrap items-center gap-3">
           <Button href={`/projects/${project.slug}`} icon={arrowRightIcon}>
             {t("viewCaseStudy")}
           </Button>
@@ -71,7 +76,7 @@ export function ProjectCard({ project, repositories }: ProjectCardProps) {
               accessibleLabel={repository.accessibleLabel}
             />
           ))}
-        </div>
+        </Reveal>
       </div>
 
       {imageUrl && (

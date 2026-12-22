@@ -6,6 +6,8 @@ import { CheckListItem } from "@/components/ui/check-list-item";
 import { GitHubButton } from "@/components/ui/github-button";
 import { arrowRightUpIcon } from "@/components/ui/icons";
 import type { ProjectDetails as ProjectDetailsDto } from "@/modules/portfolio/application/dtos";
+import { Reveal } from "@/components/motion/reveal";
+import { stagger } from "@/components/motion/stagger";
 import { Parallax } from "@/components/motion/parallax";
 import { CaseStudy } from "./case-study";
 import { toRepositoryButtons } from "./repositories";
@@ -55,16 +57,18 @@ export async function ProjectDetails({ project }: { project: ProjectDetailsDto }
           {repositories.map((repository, index) => (
             <li
               key={repository.url}
-              className="border-line flex flex-col gap-4 border-b p-8 last:border-b-0 md:border-r md:border-b-0 md:last:border-r-0"
+              className="border-line border-b p-8 last:border-b-0 md:border-r md:border-b-0 md:last:border-r-0"
             >
-              <span className="font-mono text-sm break-all">{repository.repositoryName}</span>
-              <span className="text-muted text-sm">{t("repositoryRole")}</span>
-              <GitHubButton
-                href={repository.url}
-                label={buttons[index]?.label ?? ""}
-                accessibleLabel={buttons[index]?.accessibleLabel}
-                className="self-start"
-              />
+              <Reveal delay={stagger(index)} className="flex flex-col gap-4">
+                <span className="font-mono text-sm break-all">{repository.repositoryName}</span>
+                <span className="text-muted text-sm">{t("repositoryRole")}</span>
+                <GitHubButton
+                  href={repository.url}
+                  label={buttons[index]?.label ?? ""}
+                  accessibleLabel={buttons[index]?.accessibleLabel}
+                  className="self-start"
+                />
+              </Reveal>
             </li>
           ))}
         </ul>
@@ -77,28 +81,34 @@ export async function ProjectDetails({ project }: { project: ProjectDetailsDto }
             imageUrl ? "border-line md:col-span-7 md:border-r" : "md:col-span-12",
           )}
         >
-          <section>
-            <h2 className={sectionTitle}>{t("features")}</h2>
-            <ul className="space-y-4">
-              {project.features.map((feature) => (
-                <CheckListItem key={feature}>{feature}</CheckListItem>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h2 className={sectionTitle}>{t("techStack")}</h2>
-            <dl className="border-line grid border-t border-l sm:grid-cols-2">
-              {project.techStack.map((item) => (
-                <div
-                  key={item.name}
-                  className="border-line hover:bg-raised border-r border-b p-4 transition-colors"
-                >
-                  <dt className="mb-2 font-mono text-xs tracking-widest uppercase">{item.name}</dt>
-                  <dd className="text-muted text-sm leading-relaxed">{item.howItWasUsed}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+          <Reveal>
+            <section>
+              <h2 className={sectionTitle}>{t("features")}</h2>
+              <ul className="space-y-4">
+                {project.features.map((feature) => (
+                  <CheckListItem key={feature}>{feature}</CheckListItem>
+                ))}
+              </ul>
+            </section>
+          </Reveal>
+          <Reveal delay={150}>
+            <section>
+              <h2 className={sectionTitle}>{t("techStack")}</h2>
+              <dl className="border-line grid border-t border-l sm:grid-cols-2">
+                {project.techStack.map((item) => (
+                  <div
+                    key={item.name}
+                    className="border-line hover:bg-raised border-r border-b p-4 transition-colors"
+                  >
+                    <dt className="mb-2 font-mono text-xs tracking-widest uppercase">
+                      {item.name}
+                    </dt>
+                    <dd className="text-muted text-sm leading-relaxed">{item.howItWasUsed}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </Reveal>
         </div>
         {imageUrl && (
           <div className="bg-band relative min-h-72 md:col-span-5">
@@ -123,52 +133,56 @@ export async function ProjectDetails({ project }: { project: ProjectDetailsDto }
       </div>
 
       {video && (
-        <section aria-labelledby="video" className="border-line border-b p-8 md:p-12">
-          <h2 id="video" className={sectionTitle}>
-            {t("video")}
-          </h2>
-          {video.embedUrl ? (
-            <VideoEmbed
-              embedUrl={video.embedUrl}
-              title={t("videoTitle", { project: project.title })}
-              playLabel={t("playVideo")}
-            />
-          ) : (
-            <Button
-              variant="outline"
-              href={video.originalUrl}
-              icon={arrowRightUpIcon}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t("watchDemo")}
-            </Button>
-          )}
-        </section>
+        <Reveal>
+          <section aria-labelledby="video" className="border-line border-b p-8 md:p-12">
+            <h2 id="video" className={sectionTitle}>
+              {t("video")}
+            </h2>
+            {video.embedUrl ? (
+              <VideoEmbed
+                embedUrl={video.embedUrl}
+                title={t("videoTitle", { project: project.title })}
+                playLabel={t("playVideo")}
+              />
+            ) : (
+              <Button
+                variant="outline"
+                href={video.originalUrl}
+                icon={arrowRightUpIcon}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("watchDemo")}
+              </Button>
+            )}
+          </section>
+        </Reveal>
       )}
 
       {project.images.length > 0 && (
-        <section aria-labelledby="gallery" className="border-line border-b p-8 md:p-12">
-          <h2 id="gallery" className={sectionTitle}>
-            {t("gallery")}
-          </h2>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {project.images.map((image) => (
-              <li
-                key={image.url}
-                className="border-line relative aspect-video overflow-hidden border"
-              >
-                <Image
-                  src={image.url}
-                  alt={image.alt}
-                  fill
-                  sizes="(min-width: 640px) 45vw, 100vw"
-                  className="object-cover"
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Reveal>
+          <section aria-labelledby="gallery" className="border-line border-b p-8 md:p-12">
+            <h2 id="gallery" className={sectionTitle}>
+              {t("gallery")}
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {project.images.map((image) => (
+                <li
+                  key={image.url}
+                  className="border-line relative aspect-video overflow-hidden border"
+                >
+                  <Image
+                    src={image.url}
+                    alt={image.alt}
+                    fill
+                    sizes="(min-width: 640px) 45vw, 100vw"
+                    className="object-cover"
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </Reveal>
       )}
 
       <div className="border-line bg-band text-muted border-b px-8 py-4 font-mono text-xs tracking-widest uppercase md:px-12">

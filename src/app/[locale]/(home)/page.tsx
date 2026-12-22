@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HeroCarousel } from "@/components/motion/hero-carousel";
+import { ScrollMask } from "@/components/motion/scroll-mask";
 import { MaskedText } from "@/components/motion/masked-text";
 import { Marquee } from "@/components/motion/marquee";
 import { Reveal } from "@/components/motion/reveal";
@@ -45,7 +46,7 @@ export default async function HomePage() {
       <SiteHeader />
       <main>
         <section className="border-line grid border-b md:grid-cols-12">
-          <div className="border-line space-y-8 p-8 md:col-span-12 md:p-16">
+          <ScrollMask className="space-y-8 p-8 md:col-span-12 md:p-16">
             <span className="text-muted inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase">
               <span className="pulse-dot bg-fg size-2 rounded-full" />
               {t("available")}
@@ -66,7 +67,7 @@ export default async function HomePage() {
               />
               <CvButtons locale={locale} />
             </div>
-          </div>
+          </ScrollMask>
           <div className="border-line grid border-t md:col-span-12 md:grid-cols-12">
             <HeroCarousel
               className="min-h-72 md:col-span-9 md:min-h-96"
@@ -149,7 +150,9 @@ export default async function HomePage() {
             />
 
             <section id="work" className="scroll-mt-20">
-              <SectionHeader eyebrow={t("listEyebrow")} title={t("listTitle")} />
+              <Reveal>
+                <SectionHeader eyebrow={t("listEyebrow")} title={t("listTitle")} />
+              </Reveal>
               {projects.map((project, index) => (
                 <Reveal key={project.slug}>
                   <ProjectRow
@@ -165,7 +168,7 @@ export default async function HomePage() {
                   />
                 </Reveal>
               ))}
-              <div className="flex justify-center p-12">
+              <Reveal className="flex justify-center p-12">
                 <Button
                   variant="outline"
                   href={profile.githubUrl}
@@ -175,7 +178,7 @@ export default async function HomePage() {
                 >
                   {t("moreOnGitHub")}
                 </Button>
-              </div>
+              </Reveal>
             </section>
           </>
         )}
