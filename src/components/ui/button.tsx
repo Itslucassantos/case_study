@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "./cn";
 import { Icon } from "./icon";
+import { PendingSweep } from "./pending-sweep";
 
 const variants = {
   primary: "rounded-md bg-invert px-6 py-3 text-invert-fg hover:bg-invert/85",
@@ -24,7 +25,7 @@ type ButtonProps = Look &
 /** A link when it has an href, a button otherwise. */
 export function Button({ variant = "primary", icon, className, children, ...props }: ButtonProps) {
   const classes = cn(
-    "group inline-flex cursor-pointer items-center justify-center gap-2 text-sm font-medium transition-all",
+    "group relative inline-flex cursor-pointer overflow-hidden items-center justify-center gap-2 text-sm font-medium transition-all",
     variants[variant],
     className,
   );
@@ -47,6 +48,7 @@ export function Button({ variant = "primary", icon, className, children, ...prop
     return (
       <Link {...props} className={classes}>
         {content}
+        <PendingSweep />
       </Link>
     );
   }

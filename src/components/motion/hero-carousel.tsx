@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/components/ui/cn";
 import { Icon } from "@/components/ui/icon";
 import { arrowRightIcon } from "@/components/ui/icons";
+import { PendingSweep } from "@/components/ui/pending-sweep";
 import { Link } from "@/i18n/navigation";
 import { useReducedMotion } from "./use-reduced-motion";
 
@@ -114,13 +115,14 @@ export function HeroCarousel({
               </ul>
               <Link
                 href={slide.href}
-                className="group border-fg hover:bg-invert hover:text-invert-fg inline-flex items-center gap-2 self-start rounded-full border px-6 py-2.5 text-xs font-medium tracking-widest uppercase transition-colors"
+                className="group border-fg hover:bg-invert hover:text-invert-fg relative inline-flex items-center gap-2 self-start overflow-hidden rounded-full border px-6 py-2.5 text-xs font-medium tracking-widest uppercase transition-colors"
               >
                 {labels.cta}
                 <Icon
                   icon={arrowRightIcon}
                   className="text-base transition-transform group-hover:translate-x-1"
                 />
+                <PendingSweep />
               </Link>
             </div>
           </div>

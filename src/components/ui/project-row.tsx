@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { GitHubButton } from "./github-button";
 import { Icon } from "./icon";
+import { PendingSweep } from "./pending-sweep";
 import { arrowRightUpIcon } from "./icons";
 
 export type ProjectRowRepository = {
@@ -48,9 +49,13 @@ export function ProjectRow({
             <span className="text-xs font-bold tracking-wider uppercase">{category}</span>
           )}
         </div>
-        <h3 className="ease-out-expo mb-4 text-4xl font-medium tracking-tight transition-transform duration-500 group-hover:translate-x-2 md:text-5xl">
+        <h3 className="mb-4 text-4xl font-medium tracking-tight md:text-5xl">
           <Link href={href} className="after:absolute after:inset-0">
-            {title}
+            {/* The shift is on this span: a transformed ancestor would shrink the link's click area. */}
+            <span className="ease-out-expo inline-block transition-transform duration-500 group-hover:translate-x-2">
+              {title}
+            </span>
+            <PendingSweep />
           </Link>
         </h3>
         <p className="text-muted max-w-sm text-sm leading-relaxed">{description}</p>
