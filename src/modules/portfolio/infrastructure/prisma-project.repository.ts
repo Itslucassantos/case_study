@@ -3,7 +3,7 @@ import { DomainError } from "@/shared/kernel/domain-error";
 import type { ProjectRepository } from "../application/ports/project.repository";
 import type { Project } from "../domain/entities/project";
 import type { Slug } from "../domain/value-objects/slug";
-import { projectInclude, toCreateInput, toDomain } from "./mappers";
+import { projectInclude, toCreateInput, toDomain, toUpdateInput } from "./mappers";
 
 export class PrismaProjectRepository implements ProjectRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -35,5 +35,31 @@ export class PrismaProjectRepository implements ProjectRepository {
       }
       throw error;
     }
+  }
+
+  async save(project: Project) {
+    const where = { id: project.id };
+    // The children are rewritten as a whole, in one transaction, so a failure leaves the old content.
+    try {
+      await this.prisma.$transaction([
+        this.prisma.projectTranslation.deleteMany({ where: { projectId: project.id } }),
+        this.prisma.projectLink.deleteMany({ where: { projectId: project.id } }),
+        this.prisma.feature.deleteMany({ where: { projectId: project.id } }),
+        this.prisma.techStackItem.deleteMany({ where: { projectId: project.id } }),
+        this.prisma.projectImage.deleteMany({ where: { projectId: project.id } }),
+        this.prisma.caseStudy.deleteMany({ where: { projectId: project.id } }),
+        this.prisma.project.update({ where, data: toUpdateInput(project) }),
+      ]);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+        throw new DomainError("NOT_FOUND", `Project not found: "${project.slug.value}"`);
+      }
+      throw error;
+    }
+  }
+
+  async remove(slug: Slug) {
+    const { count } = await this.prisma.project.deleteMany({ where: { slug: slug.value } });
+    if (count === 0) throw new DomainError("NOT_FOUND", `Project not found: "${slug.value}"`);
   }
 }

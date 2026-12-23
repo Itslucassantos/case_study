@@ -90,6 +90,30 @@ export class Project {
     return project;
   }
 
+  /** The plain data this aggregate was built from, with every locale. Used to edit a project. */
+  toInput(): ProjectInput {
+    const { caseStudy, video } = this.props;
+    return {
+      id: this.id,
+      slug: this.slug.value,
+      translations: this.translations.toRecord(),
+      features: this.features.map((f) => ({ text: f.text.toRecord() })),
+      techStack: this.techStack.map((i) => ({
+        name: i.name,
+        howItWasUsed: i.howItWasUsed.toRecord(),
+      })),
+      links: this.links.map(({ kind, url }) => ({ kind, url })),
+      images: this.images.map((i) => ({ url: i.url, publicId: i.publicId, alt: i.alt.toRecord() })),
+      caseStudy: caseStudy ? caseStudy.content.toRecord() : null,
+      thumbUrl: this.thumbUrl,
+      coverUrl: this.coverUrl,
+      videoUrl: video?.originalUrl ?? null,
+      featured: this.featured,
+      published: this.published,
+      order: this.order,
+    };
+  }
+
   publish(): Project {
     this.assertPublishable();
     return new Project({ ...this.props, published: true });

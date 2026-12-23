@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { CheckListItem } from "@/components/ui/check-list-item";
 import { GitHubButton } from "@/components/ui/github-button";
@@ -32,7 +31,6 @@ export default function DesignSystemPage() {
     <main>
       <header className="border-line bg-bg sticky top-0 z-50 flex items-center justify-between border-b px-6 py-4">
         <span className="text-lg font-bold tracking-tighter">DESIGN SYSTEM</span>
-        <ThemeToggle />
       </header>
 
       <SectionHeader eyebrow="01 / Foundations" title="Typography" />

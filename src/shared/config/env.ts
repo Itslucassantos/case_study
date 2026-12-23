@@ -1,9 +1,16 @@
 import { z } from "zod";
 
+// `KEY=` in a .env file arrives as an empty string, which means "not set".
+const optional = z.preprocess((v) => (v === "" ? undefined : v), z.string().min(1).optional());
+
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
   SESSION_SECRET: z.string().min(32),
   NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
+  // Optional: without them the site works, only image upload in the admin is unavailable.
+  CLOUDINARY_CLOUD_NAME: optional,
+  CLOUDINARY_API_KEY: optional,
+  CLOUDINARY_API_SECRET: optional,
 });
 
 export type Env = z.infer<typeof schema>;

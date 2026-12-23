@@ -1,5 +1,6 @@
 import { hash } from "bcryptjs";
 import type { PrismaClient } from "../src/generated/prisma/client";
+import { caseStudies } from "./seed-case-studies";
 import { projects, type SeedProject, type Text } from "./seed-data";
 
 const GITHUB = "https://github.com/Itslucassantos";
@@ -8,6 +9,16 @@ const GITHUB = "https://github.com/Itslucassantos";
 const translate = <T>(row: (locale: keyof Text) => T) => ({
   create: (["en", "pt"] as const).map((locale) => ({ locale, ...row(locale) })),
 });
+
+function caseStudyFor(slug: string) {
+  const study = caseStudies[slug];
+  if (!study) return undefined;
+  return {
+    create: {
+      translations: translate((l) => ({ ...study[l] })),
+    },
+  };
+}
 
 function toProject(project: SeedProject, order: number) {
   return {
@@ -19,6 +30,7 @@ function toProject(project: SeedProject, order: number) {
       title: project.title[l],
       description: project.description[l],
     })),
+    caseStudy: caseStudyFor(project.slug),
     links: {
       create: project.links.map(({ kind, repo }, i) => ({
         kind,
@@ -57,10 +69,16 @@ export async function seedDatabase(
   });
 
   for (const [index, project] of projects.entries()) {
-    await prisma.project.upsert({
+    const saved = await prisma.project.upsert({
       where: { slug: project.slug },
       update: {},
       create: toProject(project, index + 1),
+      include: { caseStudy: true },
     });
+    // Projects seeded before case studies existed get their draft. An existing one is never touched.
+    const draft = caseStudyFor(project.slug);
+    if (draft && !saved.caseStudy) {
+      await prisma.caseStudy.create({ data: { projectId: saved.id, ...draft.create } });
+    }
   }
 }
