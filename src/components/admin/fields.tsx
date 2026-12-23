@@ -4,11 +4,12 @@ import { useId, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/components/ui/cn";
+import { ButtonLabel } from "@/components/ui/spinner";
 
 export const inputClass =
-  "border-line bg-band hover:border-subtle focus-visible:border-fg focus-visible:ring-fg w-full rounded-md border px-3 py-2.5 text-sm transition-colors outline-none focus-visible:ring-1";
+  "border-line bg-bg hover:border-subtle focus-visible:border-fg focus-visible:ring-fg w-full rounded-lg border px-3.5 py-2.5 text-sm transition-colors outline-none focus-visible:ring-1";
 
-export const labelClass = "text-muted mb-1 block font-mono text-xs tracking-widest uppercase";
+export const labelClass = "text-muted mb-2 block font-mono text-xs tracking-widest uppercase";
 
 export function Field({
   label,
@@ -105,9 +106,9 @@ export function MarkdownField({
   const [preview, setPreview] = useState(false);
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between gap-4">
         <span className={cn(labelClass, "mb-0")}>{label}</span>
-        <div className="flex gap-3 text-xs">
+        <div className="border-line flex rounded-full border p-0.5 text-xs">
           {[
             [false, writeLabel],
             [true, previewLabel],
@@ -118,8 +119,8 @@ export function MarkdownField({
               aria-pressed={preview === isPreview}
               onClick={() => setPreview(isPreview as boolean)}
               className={cn(
-                "cursor-pointer border-b pb-0.5",
-                preview === isPreview ? "border-fg" : "text-muted border-transparent",
+                "cursor-pointer rounded-full px-3 py-1 transition-colors",
+                preview === isPreview ? "bg-invert text-invert-fg" : "text-muted hover:text-fg",
               )}
             >
               {String(text)}
@@ -128,7 +129,7 @@ export function MarkdownField({
         </div>
       </div>
       {preview ? (
-        <div className="markdown border-line min-h-32 rounded-md border p-3">
+        <div className="markdown border-line bg-bg min-h-44 rounded-lg border p-3.5">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{value}</ReactMarkdown>
         </div>
       ) : (
@@ -144,17 +145,46 @@ export function MarkdownField({
   );
 }
 
-export function SmallButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function SmallButton({
+  children,
+  loading,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean }) {
   return (
     <button
       type="button"
       {...props}
+      disabled={loading || props.disabled}
+      aria-busy={loading || undefined}
       className={cn(
-        "border-line hover:bg-invert hover:text-invert-fg cursor-pointer rounded-full border px-4 py-1.5 text-xs font-medium tracking-widest uppercase transition-colors disabled:opacity-50",
+        "border-line hover:bg-invert hover:text-invert-fg relative cursor-pointer rounded-full border px-4 py-1.5 text-xs font-medium tracking-widest uppercase transition-colors disabled:opacity-50",
         props.className,
       )}
     >
-      {children}
+      <ButtonLabel loading={loading}>{children}</ButtonLabel>
     </button>
+  );
+}
+
+export function Switch({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="border-line bg-bg hover:border-subtle flex cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm transition-colors">
+      {label}
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="bg-line checked:bg-invert before:bg-muted checked:before:bg-bg relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full transition-colors before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:transition-transform checked:before:translate-x-5"
+      />
+    </label>
   );
 }

@@ -47,10 +47,6 @@ export default async function HomePage() {
       <main>
         <section className="border-line grid border-b md:grid-cols-12">
           <ScrollMask className="space-y-8 p-8 md:col-span-12 md:p-16">
-            <span className="text-muted inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase">
-              <span className="pulse-dot bg-fg size-2 rounded-full" />
-              {t("available")}
-            </span>
             <h1 className="text-6xl leading-none font-semibold tracking-tighter md:text-8xl">
               <span className="sr-only">{t("heading", { name: profile.name })}. </span>
               <MaskedText>{t("heroTitleA")}</MaskedText>

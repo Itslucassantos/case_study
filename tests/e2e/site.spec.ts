@@ -71,7 +71,7 @@ test("the owner logs in and creates a project", async ({ page }) => {
     await page.getByLabel(`Feature ${n} (en)`).fill(text);
   }
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("status")).toHaveText("Project created.");
+  await expect(page.getByText("Project created", { exact: true })).toBeVisible();
 
   await page.goto("/admin/projects");
   await expect(page.getByRole("link", { name: "E2E Project" })).toBeVisible();

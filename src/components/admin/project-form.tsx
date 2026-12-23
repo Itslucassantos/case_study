@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { useRouter } from "@/i18n/navigation";
@@ -9,7 +10,15 @@ import type { ProjectInput } from "@/modules/portfolio/domain/entities/project";
 import { LOCALES, type Locale } from "@/modules/portfolio/domain/value-objects/locale";
 import { LINK_KINDS, type LinkKind } from "@/modules/portfolio/domain/value-objects/project-link";
 import { VideoLink } from "@/modules/portfolio/domain/value-objects/video-link";
-import { inputClass, MarkdownField, SmallButton, TextArea, TextField, Field } from "./fields";
+import {
+  Field,
+  inputClass,
+  MarkdownField,
+  SmallButton,
+  Switch,
+  TextArea,
+  TextField,
+} from "./fields";
 
 type PerLocale = Record<Locale, string>;
 const empty = (): PerLocale => ({ en: "", pt: "" });
@@ -112,10 +121,20 @@ function toBody(state: State, isNew: boolean) {
   };
 }
 
-// Each section: a tinted title band that reaches the edges, then fields in a readable column.
-const section = "border-line space-y-6 border-b p-8 md:p-12 [&>*:not(h2)]:max-w-4xl";
-const heading =
-  "bg-band border-line -mx-8 -mt-8 mb-8 border-b px-8 py-4 text-xl font-medium tracking-tight md:-mx-12 md:-mt-12 md:px-12";
+const rowClass = "border-line bg-band grid gap-4 rounded-xl border p-4 md:grid-cols-12";
+const addButton = "border-subtle w-full border-dashed py-3";
+
+/** A titled card: the title sits beside the fields on wide screens. */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="border-line grid gap-5 border-t py-10 md:grid-cols-12 md:gap-8">
+      <h2 className="text-xl font-medium tracking-tight md:col-span-3">{title}</h2>
+      <div className="border-line bg-band space-y-6 rounded-2xl border p-5 md:col-span-9 md:p-8">
+        {children}
+      </div>
+    </section>
+  );
+}
 
 export function ProjectForm({ initial }: { initial?: ProjectInput }) {
   const t = useTranslations("Admin");
@@ -124,8 +143,9 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
   const isNew = !initial;
   const [state, setState] = useState(() => toState(initial));
   const [locale, setLocale] = useState<Locale>(siteLocale);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Covers the page update that follows the request, so the spinner does not stop too early.
+  const [updating, startUpdate] = useTransition();
 
   const set = <K extends keyof State>(key: K, value: State[K]) =>
     setState((s) => ({ ...s, [key]: value }));
@@ -135,7 +155,6 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
   async function save(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage(null);
     try {
       const response = await fetch(
         isNew ? "/api/v1/projects" : `/api/v1/projects/${initial.slug}`,
@@ -150,17 +169,19 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
         const details = (json?.error?.details as { path: string; message: string }[] | undefined)
           ?.map((d) => `${d.path}: ${d.message}`)
           .join("; ");
-        setMessage({
-          ok: false,
-          text: t("error", { message: details || json?.error?.message || response.statusText }),
+        toast.error(t("error"), {
+          description: details || json?.error?.message || response.statusText,
         });
         return;
       }
-      setMessage({ ok: true, text: isNew ? t("created") : t("saved") });
-      if (isNew) router.replace(`/admin/projects/${json.data.slug}`);
-      router.refresh();
+      const done = isNew ? "created" : "saved";
+      toast.success(t(done), { description: t(`${done}Description`) });
+      startUpdate(() => {
+        if (isNew) router.replace(`/admin/projects/${json.data.slug}`);
+        router.refresh();
+      });
     } catch (error) {
-      setMessage({ ok: false, text: t("error", { message: String(error) }) });
+      toast.error(t("error"), { description: String(error) });
     } finally {
       setBusy(false);
     }
@@ -184,8 +205,8 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
     set("caseStudy", { ...state.caseStudy, [locale]: { ...caseStudy, [part]: value } });
 
   return (
-    <form onSubmit={save}>
-      <div className="border-line bg-bg sticky top-[69px] z-40 flex flex-wrap items-center justify-between gap-4 border-b px-8 py-3 md:px-12">
+    <form onSubmit={save} className="mx-auto w-full max-w-6xl px-4 pb-16 md:px-8">
+      <div className="border-line bg-bg sticky top-[107px] z-40 mb-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-2 md:top-[75px]">
         <div
           role="tablist"
           aria-label={t("language")}
@@ -207,18 +228,14 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-4">
-          <p role="status" className="text-sm">
-            {message?.text}
-          </p>
-          <Button type="submit" disabled={busy}>
-            {busy ? t("saving") : t("save")}
+        <div className="ml-auto flex items-center gap-4">
+          <Button type="submit" loading={busy || updating} className="rounded-full! py-2.5!">
+            {t("save")}
           </Button>
         </div>
       </div>
 
-      <div className={section}>
-        <h2 className={heading}>{t("details")}</h2>
+      <Section title={t("details")}>
         {isNew && (
           <TextField
             label={t("slug")}
@@ -237,31 +254,22 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
           value={state.description[locale]}
           onChange={(v) => setText("description", v)}
         />
-        <div className="flex flex-wrap gap-8">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="accent-invert size-4"
-              checked={state.published}
-              onChange={(e) => set("published", e.target.checked)}
-            />
-            {t("publishedSwitch")}
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="accent-invert size-4"
-              checked={state.featured}
-              onChange={(e) => set("featured", e.target.checked)}
-            />
-            {t("featured")}
-          </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Switch
+            label={t("publishedSwitch")}
+            checked={state.published}
+            onChange={(v) => set("published", v)}
+          />
+          <Switch
+            label={t("featured")}
+            checked={state.featured}
+            onChange={(v) => set("featured", v)}
+          />
         </div>
         <p className="text-muted text-xs">{t("publishedHint")}</p>
-      </div>
+      </Section>
 
-      <div className={section}>
-        <h2 className={heading}>{t("features")}</h2>
+      <Section title={t("features")}>
         {state.features.map((feature, index) => (
           <TextField
             key={index}
@@ -275,12 +283,11 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
             }
           />
         ))}
-      </div>
+      </Section>
 
-      <div className={section}>
-        <h2 className={heading}>{t("techStack")}</h2>
+      <Section title={t("techStack")}>
         {state.techStack.map((item, index) => (
-          <div key={index} className="border-line grid gap-4 border p-4 md:grid-cols-12">
+          <div key={index} className={rowClass}>
             <div className="md:col-span-4">
               <TextField
                 label={t("techName")}
@@ -293,7 +300,7 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
                 }
               />
             </div>
-            <div className="md:col-span-7">
+            <div className="md:col-span-8">
               <TextField
                 label={`${t("howUsed")} (${locale})`}
                 value={item.howUsed[locale]}
@@ -307,7 +314,7 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
                 }
               />
             </div>
-            <div className="flex items-end md:col-span-1">
+            <div className="flex justify-end md:col-span-12">
               <SmallButton
                 onClick={() =>
                   set(
@@ -322,17 +329,17 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
           </div>
         ))}
         <SmallButton
+          className={addButton}
           onClick={() => set("techStack", [...state.techStack, { name: "", howUsed: empty() }])}
         >
           {t("addTech")}
         </SmallButton>
-      </div>
+      </Section>
 
-      <div className={section}>
-        <h2 className={heading}>{t("links")}</h2>
+      <Section title={t("links")}>
         {state.links.map((link, index) => (
-          <div key={index} className="grid gap-4 md:grid-cols-12">
-            <div className="md:col-span-3">
+          <div key={index} className={rowClass}>
+            <div className="md:col-span-4">
               <Field label={t("linkKind")}>
                 {(id) => (
                   <select
@@ -357,7 +364,7 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
                 )}
               </Field>
             </div>
-            <div className="md:col-span-7">
+            <div className="md:col-span-8">
               <TextField
                 label={t("linkUrl")}
                 value={link.url}
@@ -369,7 +376,7 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
                 }
               />
             </div>
-            <div className="flex items-end md:col-span-2">
+            <div className="flex justify-end md:col-span-12">
               <SmallButton
                 onClick={() =>
                   set(
@@ -384,6 +391,7 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
           </div>
         ))}
         <SmallButton
+          className={addButton}
           onClick={() =>
             set("links", [...state.links, { kind: "REPO", url: "https://github.com/" }])
           }
@@ -396,12 +404,9 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
           onChange={(v) => set("videoUrl", v)}
           hint={video ?? undefined}
         />
-      </div>
+      </Section>
 
-      <div className={section}>
-        <h2 className={heading}>
-          {t("caseStudy")} ({locale})
-        </h2>
+      <Section title={`${t("caseStudy")} (${locale})`}>
         {CASE_PARTS.map((part) => (
           <MarkdownField
             key={`${locale}-${part}`}
@@ -412,7 +417,7 @@ export function ProjectForm({ initial }: { initial?: ProjectInput }) {
             previewLabel={t("preview")}
           />
         ))}
-      </div>
+      </Section>
     </form>
   );
 }

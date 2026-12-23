@@ -134,27 +134,33 @@ export async function ProjectDetails({ project }: { project: ProjectDetailsDto }
 
       {video && (
         <Reveal>
-          <section aria-labelledby="video" className="border-line border-b p-8 md:p-12">
-            <h2 id="video" className={sectionTitle}>
+          <section
+            aria-labelledby="video"
+            className="border-line grid gap-8 border-b p-8 md:grid-cols-12 md:p-12"
+          >
+            <h2 id="video" className="text-3xl font-medium tracking-tight md:col-span-4">
               {t("video")}
             </h2>
-            {video.embedUrl ? (
-              <VideoEmbed
-                embedUrl={video.embedUrl}
-                title={t("videoTitle", { project: project.title })}
-                playLabel={t("playVideo")}
-              />
-            ) : (
-              <Button
-                variant="outline"
-                href={video.originalUrl}
-                icon={arrowRightUpIcon}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t("watchDemo")}
-              </Button>
-            )}
+            <div className="md:col-span-8">
+              {video.embedUrl ? (
+                <VideoEmbed
+                  embedUrl={video.embedUrl}
+                  title={t("videoTitle", { project: project.title })}
+                  playLabel={t("playVideo")}
+                  posterUrl={imageUrl}
+                />
+              ) : (
+                <Button
+                  variant="outline"
+                  href={video.originalUrl}
+                  icon={arrowRightUpIcon}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("watchDemo")}
+                </Button>
+              )}
+            </div>
           </section>
         </Reveal>
       )}

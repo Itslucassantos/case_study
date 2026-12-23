@@ -6,4 +6,4 @@ export { default as atomIcon } from "@iconify-icons/solar/atom-linear";
 export { default as checkCircleIcon } from "@iconify-icons/solar/check-circle-linear";
 export { default as downloadIcon } from "@iconify-icons/solar/file-download-linear";
 export { default as githubIcon } from "@iconify-icons/simple-icons/github";
-export { default as playIcon } from "@iconify-icons/solar/play-circle-linear";
+export { default as playIcon } from "@iconify-icons/solar/play-linear";

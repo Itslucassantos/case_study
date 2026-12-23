@@ -200,14 +200,6 @@
     transform: rotate(360deg);
   }
 }
-@keyframes pulse-dot {
-  50% {
-    opacity: 0.3;
-  }
-}
-.pulse-dot {
-  animation: pulse-dot 2s ease-in-out infinite;
-}
 
 /* Soft glow that follows the mouse. */
 .flashlight::before {

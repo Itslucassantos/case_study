@@ -3,6 +3,7 @@ import { Geist_Mono, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { Toaster } from "@/components/ui/toaster";
 import { routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/shared/config/site-url";
 import "../globals.css";
@@ -42,6 +43,7 @@ export default async function LocaleLayout({
     <html lang={locale} className={`${inter.variable} ${geistMono.variable}`}>
       <body className="min-h-screen font-sans antialiased">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <Toaster />
       </body>
     </html>
   );

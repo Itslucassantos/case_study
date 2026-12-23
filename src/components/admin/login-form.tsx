@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { TextField } from "./fields";
@@ -11,13 +12,14 @@ export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const fail = (key: "tooMany" | "error" | "failed") =>
+    toast.error(t(key), { description: t(`${key}Description`) });
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setError(null);
     try {
       const response = await fetch("/api/v1/auth/login", {
         method: "POST",
@@ -25,18 +27,16 @@ export function LoginForm() {
         body: JSON.stringify({ email, password }),
       });
       if (response.ok) {
+        toast.success(t("welcome"), { description: t("welcomeDescription") });
         router.replace("/admin/projects");
         router.refresh();
-        return;
+        return; // still busy: the spinner stays until the next page replaces this form
       }
-      setError(
-        response.status === 429 ? t("tooMany") : response.status === 401 ? t("error") : t("failed"),
-      );
+      fail(response.status === 429 ? "tooMany" : response.status === 401 ? "error" : "failed");
     } catch {
-      setError(t("failed"));
-    } finally {
-      setBusy(false);
+      fail("failed");
     }
+    setBusy(false);
   }
 
   return (
@@ -49,12 +49,7 @@ export function LoginForm() {
         onChange={setPassword}
         required
       />
-      {error && (
-        <p role="alert" className="text-sm font-medium">
-          {error}
-        </p>
-      )}
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" loading={busy}>
         {t("submit")}
       </Button>
     </form>

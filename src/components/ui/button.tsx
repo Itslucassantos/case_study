@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "./cn";
 import { Icon } from "./icon";
 import { PendingSweep } from "./pending-sweep";
+import { ButtonLabel } from "./spinner";
 
 const variants = {
   primary: "rounded-md bg-invert px-6 py-3 text-invert-fg hover:bg-invert/85",
@@ -15,6 +16,8 @@ type Look = {
   variant?: keyof typeof variants;
   icon?: IconProps["icon"];
   children: ReactNode;
+  /** Shows a spinner instead of the label and blocks clicks. Buttons only, not links. */
+  loading?: boolean;
 };
 
 type ButtonProps = Look &
@@ -23,7 +26,14 @@ type ButtonProps = Look &
   );
 
 /** A link when it has an href, a button otherwise. */
-export function Button({ variant = "primary", icon, className, children, ...props }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  icon,
+  className,
+  children,
+  loading,
+  ...props
+}: ButtonProps) {
   const classes = cn(
     "group relative inline-flex cursor-pointer overflow-hidden items-center justify-center gap-2 text-sm font-medium transition-all",
     variants[variant],
@@ -53,8 +63,14 @@ export function Button({ variant = "primary", icon, className, children, ...prop
     );
   }
   return (
-    <button type="button" {...props} className={classes}>
-      {content}
+    <button
+      type="button"
+      {...props}
+      disabled={loading || props.disabled}
+      aria-busy={loading || undefined}
+      className={classes}
+    >
+      <ButtonLabel loading={loading}>{content}</ButtonLabel>
     </button>
   );
 }
