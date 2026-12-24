@@ -1,5 +1,8 @@
 # Case Study Portfolio
 
+**Live site:** https://casestudy-green.vercel.app
+([em português](https://casestudy-green.vercel.app/pt))
+
 A bilingual (English and Portuguese) portfolio that lists projects and tells the story behind each
 one: what it does, how it was built, and the challenges along the way. The owner signs in to a
 private admin area to create, edit and publish projects, so the content changes without touching the
