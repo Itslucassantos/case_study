@@ -1,0 +1,369 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #050505;
+  --raised: rgb(23 23 23 / 0.6);
+  --band: rgb(255 255 255 / 0.03);
+  --fg: #e5e5e5;
+  --muted: #a3a3a3;
+  --subtle: #666666;
+  --line: rgb(255 255 255 / 0.1);
+  --invert: #ffffff;
+  --invert-fg: #000000;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--raised);
+  --color-band: var(--band);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-invert: var(--invert);
+  --color-invert-fg: var(--invert-fg);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--invert);
+    color: var(--invert-fg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Rendered markdown (case studies). Styled with the same tokens as the rest of the site. */
+.markdown {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.markdown > * + * {
+  margin-top: 1rem;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin-top: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.markdown a {
+  border-bottom: 1px solid var(--subtle);
+  transition: border-color 0.2s;
+}
+.markdown a:hover {
+  border-color: var(--fg);
+}
+.markdown ul,
+.markdown ol {
+  padding-left: 1.25rem;
+}
+.markdown ul {
+  list-style: disc;
+}
+.markdown ol {
+  list-style: decimal;
+}
+.markdown li + li {
+  margin-top: 0.5rem;
+}
+.markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  background: var(--band);
+  border: 1px solid var(--line);
+}
+.markdown pre {
+  overflow-x: auto;
+  padding: 1rem;
+  background: var(--band);
+  border: 1px solid var(--line);
+}
+.markdown pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.markdown blockquote {
+  padding-left: 1rem;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+}
+.markdown img {
+  border: 1px solid var(--line);
+}
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.markdown th,
+.markdown td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.markdown th {
+  background: var(--band);
+}
+
+/* Motion. Everything here is switched off by the prefers-reduced-motion rule above. */
+:root {
+  --glow: rgb(255 255 255 / 0.08);
+}
+
+@keyframes mask-rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.mask-rise {
+  animation: mask-rise 1.2s var(--ease-out-expo) both;
+}
+
+@keyframes header-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.header-in {
+  animation: header-in 0.8s var(--ease-out-expo) 0.1s both;
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+.ken-burns {
+  animation: ken-burns 10s linear both;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+    filter: blur(10px);
+  }
+}
+.blur-in {
+  animation: blur-in 0.8s ease-out both;
+}
+
+@keyframes spin-beam {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Soft glow that follows the mouse. */
+.flashlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--glow),
+    transparent 70%
+  );
+}
+.flashlight:hover::before {
+  opacity: 1;
+}
+
+/* Call to action with a light beam spinning around it. */
+.shimmer-beam {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.shimmer-beam::before {
+  content: "";
+  position: absolute;
+  inset: -150%;
+  z-index: -2;
+  background: conic-gradient(from 0deg, transparent 70%, var(--invert-fg) 100%);
+  animation: spin-beam 4s linear infinite;
+}
+.shimmer-beam::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--invert);
+}
+
+/*
+ * A tonal field in the stone and ink palette of the design system: a diagonal gradient, a glass
+ * sheen (white to transparent, as in the reference), a soft light that drifts slowly and a fine
+ * grain. It stands in for a project image that has not been added yet.
+ */
+:root {
+  --field-from: #0c0c0c;
+  --field-via: #1a1a1a;
+  --field-to: #070707;
+  --field-beam: rgb(255 255 255 / 0.2);
+  --field-beam-soft: rgb(255 255 255 / 0.06);
+  --field-shade: rgb(0 0 0 / 0.5);
+  --field-edge: rgb(255 255 255 / 0.08);
+  --grain-blend: soft-light;
+}
+
+@keyframes field-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.field {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(to top, var(--field-shade), transparent 55%),
+    linear-gradient(135deg, var(--field-from) 0%, var(--field-via) 52%, var(--field-to) 100%);
+  box-shadow: inset 0 0 0 1px var(--field-edge);
+}
+/* A wide, soft beam of light that slowly sweeps around, like the conic beam of the reference. */
+.field::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220%;
+  aspect-ratio: 1;
+  margin: -110% 0 0 -110%;
+  z-index: -2;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 250deg,
+    var(--field-beam-soft) 305deg,
+    var(--field-beam) 345deg,
+    transparent 360deg
+  );
+  filter: blur(24px);
+  animation: field-sweep 22s linear infinite;
+}
+.field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Skewed shine that crosses an element when its `group` ancestor is hovered or focused. */
+.shine-sweep {
+  background: linear-gradient(90deg, transparent, var(--field-beam), transparent);
+  transform: translateX(0) skewX(-20deg);
+  opacity: 0;
+}
+.group:hover .shine-sweep,
+.group:focus-visible .shine-sweep {
+  opacity: 1;
+  transform: translateX(520%) skewX(-20deg);
+  transition:
+    transform 1s var(--ease-out-expo),
+    opacity 0.2s;
+}
+
+/* Layers that shift with the pointer (--px, --py) and the scroll (--sy). Set by PlaceholderTile. */
+.depth {
+  transform: translate3d(
+    calc(var(--px, 0) * var(--dx, 0px)),
+    calc(var(--py, 0) * var(--dy, 0px) + var(--sy, 0) * var(--ds, 0px)),
+    0
+  );
+  transition:
+    transform 0.6s var(--ease-out-expo),
+    scale 0.7s var(--ease-out-expo),
+    color 0.7s var(--ease-out-expo);
+}
+
+/*
+ * Scroll mask: --mask-progress (0 to 1) is set from the scroll position. The visible part of the
+ * element shrinks upward behind a soft edge, and the content lifts a little.
+ */
+.scroll-mask {
+  --mask-progress: 0;
+  --mask-edge: 35%;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc((1 - var(--mask-progress)) * (100% + var(--mask-edge)) - var(--mask-edge)),
+    transparent calc((1 - var(--mask-progress)) * (100% + var(--mask-edge)))
+  );
+  transform: translate3d(0, calc(var(--mask-progress) * -40px), 0);
+  will-change: transform;
+}
+
+/* Band of light that crosses a link while its page is loading (see PendingSweep). */
+@keyframes link-sweep {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(420%) skewX(-20deg);
+  }
+}
+.link-sweep {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 30%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  opacity: 0.35;
+  animation: link-sweep 0.9s ease-in-out infinite;
+}
